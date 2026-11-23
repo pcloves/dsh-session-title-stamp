@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1 — 2026-11-23
+
+- The marketplace card now leads with hover duration/cost/token stats, and the
+  hover card replaces the settings page as the third thumbnail.
+- Refreshed hover-card screenshot at the card slot's aspect ratio.
+
 ## 0.9.0 — 2026-11-17
 
 - The session menu action is now a context-menu data contribution: on DSH

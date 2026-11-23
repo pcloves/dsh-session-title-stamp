@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+:root{--bg:#14161a;--panel:#1b1d22;--stroke:#2e323a;--text:#eceef2;--muted:#9aa0aa;--dim:#6e7480;--brand:#6f96ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:radial-gradient(900px 500px at 20% 0%,#232a3b 0%,transparent 60%),var(--bg);color:var(--text);font-family:"PingFang SC","SF Pro Display","Segoe UI",system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:26px}
+.shell{width:1080px;display:flex;flex-direction:column;gap:18px}
+.rowbar{height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;background:#20242b;border:1px solid #343a45;border-radius:12px;color:#dfe3ea;font-size:17px}
+.rowbar .dot{width:8px;height:8px;border-radius:50%;background:#5c6470;flex:none}
+.rowbar .title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rowbar .time{color:var(--dim);font-size:13px}
+.rowbar .more{color:var(--brand);letter-spacing:2px;font-size:15px}
+.card{background:#23262c;border:1px solid #343840;border-radius:16px;padding:38px 40px;box-shadow:0 24px 64px #0009}
+.eyebrow{color:#6b7280;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.t{margin-top:14px;font-size:36px;line-height:48px;color:#fff;font-weight:500}
+.path{margin-top:12px;color:#8b93a1;font-size:15px;font-family:"SF Mono",ui-monospace,monospace}
+.time{margin-top:10px;color:#9aa0aa;font-size:15px}
+.stats{margin-top:22px;padding:20px 24px;border:1px solid #3b424d;border-radius:12px;background:#1b1e24;color:#dfe3ea;font-size:25px;line-height:36px;white-space:nowrap}
+.stats b{color:#fff;font-weight:600}
+.status{margin-top:18px;display:flex;align-items:center;gap:9px;color:#9aa0aa;font-size:15px}
+.status i{width:8px;height:8px;border-radius:50%;background:#6e7a8a}
+.note{margin-top:16px;color:#737985;font-size:14px;line-height:21px}
+.cap{color:#6b7280;font-size:15px}
+</style></head><body>
+<div class="shell">
+  <div class="rowbar"><span class="dot"></span><span class="title">1027 | 修复 | 排查登录接口 401</span><span class="time">2 分钟前</span><span class="more">⋯</span></div>
+  <div class="card">
+    <div class="eyebrow">Session hover card</div>
+    <div class="t">1027 | 修复 | 排查登录接口 401</div>
+    <div class="path">~/Documents/deepseek-harness/default-workspace</div>
+    <div class="time">2 分钟前</div>
+    <div class="stats"><b>耗时 4h 54m</b> · 估算 <b>≈¥11.59</b> · <b>353.99M</b> tokens</div>
+    <div class="status"><i></i>空闲</div>
+    <div class="note">标题告诉你这个会话在做什么，悬停卡片告诉你它花了多少。</div>
+  </div>
+</div>
+<div class="cap">悬停会话行：耗时、估算费用、token 一眼看到，不用打开面板</div>
+</body></html>
