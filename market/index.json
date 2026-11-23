@@ -58,11 +58,11 @@
       "versions": [
         {
           "version": "0.9.1",
-          "publishTimestamp": 1794927576,
+          "publishTimestamp": 1795417544,
           "source": {
             "type": "git",
             "url": "https://github.com/xuedipiaofei/dsh-session-title-stamp",
-            "commit": "5d54cb1ba73084c85a01490e310f80d9fff63701"
+            "commit": "864f890b1fe976793ebf03b74955fcb18fcd3c68"
           },
           "engines": {
             "dsh": ">=0.2.1-rc.3 <0.3.0"
