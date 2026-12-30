@@ -62,7 +62,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/pcloves/dsh-session-title-stamp",
-            "commit": "8b200ecd93225e868c549ef35999999651a1a770"
+            "commit": "650e802be6112306e872951897a349bfe06d8072"
           },
           "engines": {
             "dsh": ">=0.4.0-rc.1 <0.5.0"
