@@ -28,7 +28,7 @@ const exported = loaded.factory((specifier) => {
   if (specifier === 'react') return React
   throw new Error(`unexpected module ${specifier}`)
 })
-assert.deepEqual(exported.inject, ['slots', 'remote', 'remote.commands', 'locale'])
+assert.deepEqual(exported.inject, ['slots', 'remote', 'remote:commands', 'locale'])
 
 function makeContext({ menus } = {}) {
   const registrations = []

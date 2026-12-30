@@ -1,8 +1,11 @@
-# dsh-session-title-stamp
+# dsh-session-title-stamp (DSH 0.4.0+ fork)
 
-[![npm](https://img.shields.io/npm/v/dsh-session-title-stamp.svg)](https://www.npmjs.com/package/dsh-session-title-stamp)
 [![license](https://img.shields.io/npm/l/dsh-session-title-stamp.svg)](./LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-0.2.x-4f46e5.svg)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.4.x-4f46e5.svg)](https://github.com/deepseek-ai/deepseek-harness)
+
+> Personal fork of [xuedipiaofei/dsh-session-title-stamp](https://github.com/xuedipiaofei/dsh-session-title-stamp)
+> adapted to DeepSeek Harness `0.4.0-rc.1+` (upstream issue #1). It tracks the
+> upstream feature set and only changes what DSH 0.4.0 requires.
 
 English | [中文](./README.zh.md)
 
@@ -69,9 +72,10 @@ and mirrors conventions used by other coding agents.
 
 ## Requirements
 
-- DeepSeek Harness `>=0.2.1-rc.3 <0.3.0`.
-- A working model route for the session; the title request uses the session's
-  current provider/model unless `provider`/`model` are configured.
+- DeepSeek Harness `>=0.4.0-rc.1 <0.5.0`.
+- A working model route for the session. On DSH 0.4.0+ the title request uses the
+  `auxiliary-model-session-title` row: by default the shared auxiliary model, or
+  set that row's `config.model` to `primary` or a fixed provider/model pair.
 
 ## Install
 
@@ -80,7 +84,7 @@ and mirrors conventions used by other coding agents.
 Add this market index source in **Plugins → Discover → Index sources**:
 
 ```text
-https://cdn.jsdelivr.net/gh/xuedipiaofei/dsh-session-title-stamp@v0.9.1/market/index.json
+https://cdn.jsdelivr.net/gh/pcloves/dsh-session-title-stamp@v0.9.2/market/index.json
 ```
 
 Then install **Session title stamp** from the list. The plugin installs as a
@@ -92,7 +96,7 @@ disabled like any other bundle.
 From GitHub:
 
 ```sh
-dsh plugin --profile <profile> add github:xuedipiaofei/dsh-session-title-stamp
+dsh plugin --profile <profile> add github:pcloves/dsh-session-title-stamp
 ```
 
 From npm:
@@ -301,13 +305,15 @@ labels and the local fallback maps common keywords onto them.
 - The browser half needs the Web composition's `sidebar.session.row.hover` and
   `conversation.session.header.actions` seats. A shell that does not expose them
   simply shows no button/hover line.
-- On DSH 0.2.2+ the session menu action is a data contribution and sorts above
-  **Pin**; on 0.2.1, which has no context-menu service, the same action renders
-  through the legacy Slot just above **Archive**.
+- The session menu action is a data contribution and sorts above **Pin**.
 - The provider imports `@deepseek-ai/dsh-session-title-llm` dynamically. A
   missing or incompatible executor degrades to local naming, but a changed
   `ctx.sessionTitle` API can prevent registration. Pin the DSH range when
   publishing a release.
+- On DSH 0.4.0+ the provider calls `bindSessionTitleModel(ctx, 'bundle')` at
+  startup and passes the returned slot to `executeSessionTitleLlm`. The old
+  `provider`/`model` config keys are ignored; use the
+  `auxiliary-model-session-title` row's `config.model` instead.
 
 ## Development
 

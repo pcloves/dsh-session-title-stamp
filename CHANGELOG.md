@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.2 — DSH 0.4.0+ compatibility (personal fork)
+
+- Support DeepSeek Harness `0.4.0-rc.1+` (`engines.dsh: >=0.4.0-rc.1 <0.5.0`).
+- Bind the title-model slot at startup with `bindSessionTitleModel(ctx, 'bundle')`
+  and pass it to `executeSessionTitleLlm`; the removed `selectReasoningEffort`
+  callback is gone.
+- The title model route now comes from the `auxiliary-model-session-title` row
+  (`config.model`); the old `provider`/`model` config keys are ignored and log a
+  warning.
+- Client: inject the `remote:commands` service key (DSH 0.4.0 colon form).
+- Test stub updated to the 0.4.0 executor contract.
+
 ## 0.9.1 — 2026-11-23
 
 - The marketplace card now leads with hover duration/cost/token stats, and the

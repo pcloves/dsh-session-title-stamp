@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-title-stamp",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "DSH session titles in a DATE | CATEGORY | NAME template, with hover duration/cost/token stats, one-click Generate title from the header or menu, turn-aware auto-refresh, and a settings page for format and title language.",
   "keywords": [
     "dsh",
@@ -44,10 +44,10 @@
     "screenshots.json"
   ],
   "engines": {
-    "dsh": ">=0.2.1-rc.3 <0.3.0"
+    "dsh": ">=0.4.0-rc.1 <0.5.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-session-title-llm": "^0.2.1-rc.3",
+    "@deepseek-ai/dsh-session-title-llm": ">=0.4.0-rc.1 <0.5.0",
     "@deepseek-ai/schemastery": "^3.18.5"
   },
   "dsh": {

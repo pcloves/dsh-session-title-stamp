@@ -20,7 +20,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-session-title-stamp'
     const SETTINGS_NAMESPACE = 'session-title-stamp'
     const STATS_PATH = '/api/session-title-stamp/stats'
-    const inject = ['slots', 'remote', 'remote.commands', 'locale']
+    const inject = ['slots', 'remote', 'remote:commands', 'locale']
     const DICT = {
       zh: {
         menu: '自动生成标题',

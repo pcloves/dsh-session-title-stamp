@@ -1,6 +1,9 @@
-# dsh-session-title-stamp
+# dsh-session-title-stamp（DSH 0.4.0+ fork）
 
 [English](./README.md) | 中文
+
+> 基于 [xuedipiaofei/dsh-session-title-stamp](https://github.com/xuedipiaofei/dsh-session-title-stamp) 的个人 fork，
+> 适配 DeepSeek Harness `0.4.0-rc.1+`（上游 issue #1）。功能与上游保持一致，只改 DSH 0.4.0 必须改的部分。
 
 给 DSH 会话一个稳定的「日期 | 分类 | 名称」标题。除了自动命名，还包括：
 
@@ -51,8 +54,8 @@
 
 ## 要求
 
-- DeepSeek Harness `>=0.2.1-rc.3 <0.3.0`。
-- 会话有可用的模型路由；标题请求默认跟随会话当前的 provider/model，也可用 `provider`/`model` 单独指定。
+- DeepSeek Harness `>=0.4.0-rc.1 <0.5.0`。
+- 会话有可用的模型路由。DSH 0.4.0+ 的标题请求由 `auxiliary-model-session-title` 行决定：默认走共享辅助模型，也可以把该行的 `config.model` 设为 `primary` 或固定的 provider/model 组合。
 
 ## 安装
 
@@ -61,7 +64,7 @@
 在 **插件 → 发现（Discover）→ 索引源** 添加：
 
 ```text
-https://cdn.jsdelivr.net/gh/xuedipiaofei/dsh-session-title-stamp@v0.9.1/market/index.json
+https://cdn.jsdelivr.net/gh/pcloves/dsh-session-title-stamp@v0.9.2/market/index.json
 ```
 
 然后在列表里安装 **Session title stamp / 会话标题印章**。插件以 profile bundle 的形式安装，之后可在插件页启停。
@@ -71,7 +74,7 @@ https://cdn.jsdelivr.net/gh/xuedipiaofei/dsh-session-title-stamp@v0.9.1/market/i
 从 GitHub 安装：
 
 ```sh
-dsh plugin --profile <profile> add github:xuedipiaofei/dsh-session-title-stamp
+dsh plugin --profile <profile> add github:pcloves/dsh-session-title-stamp
 ```
 
 从 npm 安装：
@@ -222,12 +225,13 @@ fork 子会话、子代理会话，以及用户手动改名固定的标题都会
 
 ## 兼容性
 
-- 本包面向 DSH 0.2 线；`engines.dsh` 会在 0.3+ 上拒绝安装，直到按新 API 更新。
+- 本包面向 DSH 0.4.0+（`>=0.4.0-rc.1 <0.5.0`）。
 - bundle 依赖内置行 id `session-title-llm`。如果已有其它标题 provider 先注册，本插件会打 warn 并保持 inactive；先停用另一个再重载。
 - `llm`、`commands`、`sessions`、`sessionProjections`、`connection` 都采用延迟注入；缺少哪个只损失对应能力，不影响插件加载。
 - 浏览器半边依赖 Web 组合的 `sidebar.session.row.hover` 和 `conversation.session.header.actions` 座位；没有这两个座位的 shell 不会显示按钮/悬停行。
-- 在 DSH 0.2.2+「自动生成标题」是会话菜单的第一项（在「置顶会话」之上）；0.2.1 没有 context-menu 服务，同一动作走旧 Slot，排在「归档会话」之前。
+- 「自动生成标题」是会话菜单的数据贡献项，排在「置顶会话」之上。
 - 插件动态 import `@deepseek-ai/dsh-session-title-llm`。执行器缺失或不兼容时会降级为本地命名；如果 `ctx.sessionTitle` API 本身变化，则可能无法注册。
+- DSH 0.4.0+ 下，插件启动时调用 `bindSessionTitleModel(ctx, 'bundle')`，把返回的 slot 传给 `executeSessionTitleLlm`；旧的 `provider`/`model` 配置键不再生效，请改在 `auxiliary-model-session-title` 行的 `config.model` 里设置。
 
 ## 开发
 

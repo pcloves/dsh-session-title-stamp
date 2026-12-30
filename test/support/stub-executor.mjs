@@ -1,5 +1,5 @@
 /**
- * Deterministic stand-in for `@deepseek-ai/dsh-session-title-llm`.
+ * Deterministic stand-in for `@deepseek-ai/dsh-session-title-llm` (DSH 0.4.0+).
  *
  * `test/provider.test.mjs` redirects the real specifier here with
  * `module.registerHooks`, so the provider is exercised without a DSH install,
@@ -8,14 +8,25 @@
 
 export const state = {
   calls: [],
+  slots: [],
   response: undefined,
   error: undefined,
 }
 
 export function reset() {
   state.calls.length = 0
+  state.slots.length = 0
   state.response = undefined
   state.error = undefined
+}
+
+export function bindSessionTitleModel(ctx, page = 'builtin') {
+  const slot = {
+    page,
+    resolve: async () => ({ route: { provider: 'mock-provider', model: 'mock-title-model' }, configure: undefined }),
+  }
+  state.slots.push(slot)
+  return slot
 }
 
 export function reply(text, overrides = {}) {
@@ -35,6 +46,7 @@ export async function executeSessionTitleLlm(ctx, config, request, providerId, p
   state.calls.push({
     config,
     providerId,
+    slot: prepared.slot,
     messageSeqs: prepared.messageSeqs,
     input: prepared.input,
     system: prepared.system,

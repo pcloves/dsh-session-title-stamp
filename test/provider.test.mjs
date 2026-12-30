@@ -20,7 +20,7 @@ const MESSAGES = [
   { seq: 9, text: '现在部署到 8080 并复测' },
 ]
 
-function setup({
+async function setup({
   config = {},
   llm = true,
   registerError,
@@ -69,7 +69,7 @@ function setup({
       handlers.set(event, callback)
     },
   }
-  apply(ctx, config)
+  await apply(ctx, config)
   return {
     ctx,
     provider,
@@ -105,7 +105,7 @@ function eligibleEvent(seq = 1) {
 // 1. First generation: model path, sanitising, executor bounds.
 {
   stub.reset()
-  const { provider, warnings } = setup({ config: { dateFormat: 'MMDD' } })
+  const { provider, warnings } = await setup({ config: { dateFormat: 'MMDD' } })
   assert.ok(provider, 'apply() must register a provider')
   assert.equal(provider.id, 'title-stamp')
   assert.equal(provider.automatic, 'first-prompt')
@@ -122,6 +122,9 @@ function eligibleEvent(seq = 1) {
 
   assert.equal(stub.state.calls.length, 1)
   assert.equal(stub.state.calls[0].providerId, 'title-stamp')
+  assert.ok(stub.state.calls[0].slot, 'executeSessionTitleLlm must receive the bound title-model slot')
+  assert.equal(stub.state.slots.length, 1)
+  assert.equal(stub.state.slots[0].page, 'bundle')
   assert.deepEqual(stub.state.calls[0].config, {
     maxInputBytes: 4096,
     maxOutputTokens: 4096,
@@ -135,7 +138,7 @@ function eligibleEvent(seq = 1) {
 // 2. A failed retitle keeps the existing title by throwing to the service.
 {
   stub.reset()
-  const { provider, warnings } = setup()
+  const { provider, warnings } = await setup()
   stub.fail('mock model down')
   await assert.rejects(
     provider.generate(request({ currentTitle: { title: '1027 | 分析 | 好标题' } })),
@@ -147,7 +150,7 @@ function eligibleEvent(seq = 1) {
 // 3. Without a title, the same failure produces a correctly shaped fallback.
 {
   stub.reset()
-  const { provider, warnings } = setup()
+  const { provider, warnings } = await setup()
   stub.fail('mock model down')
   const result = await provider.generate(request())
   assert.match(result.title, /^1028 \| (分析|验收|发布|修复) \| /u)
@@ -159,7 +162,7 @@ function eligibleEvent(seq = 1) {
 // 4. No llm service: local fallback, no provider error.
 {
   stub.reset()
-  const { provider, warnings } = setup({ llm: false, titleSource: 'none' })
+  const { provider, warnings } = await setup({ llm: false, titleSource: 'none' })
   const result = await provider.generate(request())
   assert.match(result.title, /^1028 \| /u)
   assert.match(warnings.at(-1), /llm service is unavailable|using local naming/u)
@@ -168,7 +171,7 @@ function eligibleEvent(seq = 1) {
 // 5. An unusable model output must not overwrite an existing title.
 {
   stub.reset()
-  const { provider } = setup()
+  const { provider } = await setup()
   stub.reply('I could not decide on a title.')
   await assert.rejects(
     provider.generate(request({ currentTitle: { title: '1027 | 分析 | 好标题' } })),
@@ -179,7 +182,7 @@ function eligibleEvent(seq = 1) {
 // 6. max-tokens with a complete JSON prefix still produces a title.
 {
   stub.reset()
-  const { provider } = setup()
+  const { provider } = await setup()
   stub.reply('{"category":"部署","name":"Ubuntu 环境初始化"}', {
     finish: { kind: 'max-tokens' },
   })
@@ -190,7 +193,7 @@ function eligibleEvent(seq = 1) {
 // 7. YYMM and a topic-first template.
 {
   stub.reset()
-  const { provider } = setup({
+  const { provider } = await setup({
     config: { dateFormat: 'YYMM', template: '{topic} | {type} | {date}' },
   })
   stub.reply('{"category":"分析","name":"旧标题"}')
@@ -205,7 +208,7 @@ function turnEndEvent() {
 // 8. turn/end refreshes after a completed turn, skips a cooldown, freezes a
 // long session, and ignores forks.
 {
-  const { handlers, refreshCount } = setup({
+  const { handlers, refreshCount } = await setup({
     config: { refreshOnTurnEnd: true, refreshMinIntervalMs: 0, refreshMaxTurns: 0 },
     llm: false,
   })
@@ -234,7 +237,7 @@ function turnEndEvent() {
 
 // 9. The cooldown suppresses a second refresh inside the window.
 {
-  const { handlers, refreshCount } = setup({
+  const { handlers, refreshCount } = await setup({
     config: { refreshOnTurnEnd: true, refreshMinIntervalMs: 120000, refreshMaxTurns: 0 },
     llm: false,
   })
@@ -250,7 +253,7 @@ function turnEndEvent() {
 
 // 10. Over the freeze threshold, turn/end stops refreshing.
 {
-  const { handlers, refreshCount } = setup({
+  const { handlers, refreshCount } = await setup({
     config: { refreshOnTurnEnd: true, refreshMinIntervalMs: 0, refreshMaxTurns: 2 },
     llm: false,
   })
@@ -263,7 +266,7 @@ function turnEndEvent() {
 
 // 11. Legacy message-count mode is used only when turn/end is disabled.
 {
-  const { handlers, refreshCount } = setup({
+  const { handlers, refreshCount } = await setup({
     config: { refreshOnTurnEnd: false, retitleEvery: 2 },
     llm: false,
   })
@@ -277,7 +280,7 @@ function turnEndEvent() {
 
 // 10. Another provider already registered: stay inactive, do not throw.
 {
-  const { provider, warnings, handlers } = setup({ registerError: 'already registered' })
+  const { provider, warnings, handlers } = await setup({ registerError: 'already registered' })
   assert.equal(provider, undefined)
   assert.match(warnings.at(-1), /another title provider is already registered/u)
   assert.equal(handlers.has('session/event'), false)
@@ -285,7 +288,7 @@ function turnEndEvent() {
 
 // 12. A pinned user title suppresses refresh.
 {
-  const { handlers, refreshCount } = setup({
+  const { handlers, refreshCount } = await setup({
     config: { refreshOnTurnEnd: true, refreshMinIntervalMs: 0 },
     llm: false,
     titleSource: 'user',
@@ -300,10 +303,23 @@ function turnEndEvent() {
 // 13. Optional category emoji is rendered only when enabled.
 {
   stub.reset()
-  const { provider } = setup({ config: { categoryEmoji: true } })
+  const { provider } = await setup({ config: { categoryEmoji: true } })
   stub.reply('{"category":"优化","name":"降低渲染器内存占用"}')
   const result = await provider.generate(request())
   assert.equal(result.title, '1028 | ⚡ 优化 | 降低渲染器内存占用')
+}
+
+// 14. provider/model config is ignored on DSH 0.4.0+: the slot owns the route.
+{
+  stub.reset()
+  const { provider, warnings } = await setup({ config: { provider: 'my-provider', model: 'my-model' } })
+  stub.reply('{"category":"分析","name":"标题"}')
+  const result = await provider.generate(request())
+  assert.equal(result.title, '1028 | 分析 | 标题')
+  assert.match(warnings.join('\n'), /ignored on DSH 0\.4\.0\+/u)
+  assert.equal(stub.state.calls[0].config.provider, undefined)
+  assert.equal(stub.state.calls[0].config.model, undefined)
+  assert.deepEqual(Object.keys(stub.state.calls[0].config).sort(), ['maxInputBytes', 'maxOutputTokens', 'timeoutMs'])
 }
 
 console.log('provider tests passed')
